@@ -1,0 +1,5 @@
+torch>=2.0
+x-transformers>=1.0.0
+einops>=0.8.0
+einx>=0.3.0
+pyyaml>=6.0

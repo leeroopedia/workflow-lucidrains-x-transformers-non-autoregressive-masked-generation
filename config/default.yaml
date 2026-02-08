@@ -1,0 +1,50 @@
+# Default configuration for Non-Autoregressive Masked Generation
+# Based on x-transformers NonAutoregressiveWrapper (MaskGIT / Mask-Predict style)
+
+# --- Model Architecture ---
+model:
+  num_tokens: 512          # Vocabulary size (includes mask token)
+  max_seq_len: 256         # Fixed sequence length for generation
+  dim: 512                 # Model dimension
+  depth: 6                 # Number of bidirectional encoder layers
+  heads: 8                 # Number of attention heads
+  rotary_pos_emb: true     # Use rotary positional embeddings
+
+# --- Non-Autoregressive Wrapper ---
+wrapper:
+  mask_id: 0               # Token ID reserved for [MASK] (must be < num_tokens)
+  steps: 18                # Number of iterative demasking steps during generation
+  schedule: "linear"       # Masking schedule: "linear" or "cosine"
+  self_cond: false          # Enable self-conditioning on embeddings
+  self_cond_train_prob: 0.75
+  no_replace_prob: 0.15    # Fraction of masked tokens that keep original value (BERT-style)
+  random_token_prob: 0.1   # Fraction of masked tokens replaced with random token
+  self_token_critic: false  # Use self-token critic for generation confidence scoring
+  critic_loss_weight: 1.0
+  use_simple_mdlm_loss_weight: true  # MDLM loss weighting (Sahoo et al.)
+
+# --- Dataset ---
+data:
+  num_tokens: 512          # Must match model.num_tokens
+  seq_len: 256             # Must match model.max_seq_len
+  num_samples: 10000       # Number of synthetic samples for demo
+  val_split: 0.1           # Validation split ratio
+
+# --- Training ---
+training:
+  num_steps: 5000          # Total training steps
+  batch_size: 16           # Batch size
+  learning_rate: 3.0e-4    # Adam learning rate
+  grad_clip: 1.0           # Gradient clipping max norm
+  gradient_accumulate_every: 1
+  validate_every: 200      # Validate every N steps
+  generate_every: 500      # Generate samples every N steps
+  save_every: 1000         # Save checkpoint every N steps
+  checkpoint_dir: "checkpoints"
+
+# --- Generation ---
+generation:
+  batch_size: 4            # Number of sequences to generate
+  start_temperature: 1.0   # Initial sampling temperature (annealed to 0)
+  filter_thres: 0.7        # Top-k filtering threshold
+  noise_level_scale: 1.0   # Gumbel noise scale for token critic scoring
